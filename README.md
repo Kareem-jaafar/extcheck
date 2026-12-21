@@ -28,7 +28,9 @@ Exit codes: `0` clean, `1` unreadable file, `2` HIGH or CRITICAL, `3` dangerous 
 
 ## Getting an extension to test
 
-**Firefox**
+You need the package file, not the store page. The page is HTML and will not scan.
+
+**Firefox** - the addon page link with `/latest.xpi` on the end:
 
 ```bash
 curl -L -o ublock.xpi https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi
@@ -37,13 +39,28 @@ python3 extcheck.py ublock.xpi
 
 The slug is the last part of the addon page address.
 
-**Chrome and Edge** have no download button. Install the extension in a throwaway profile, then point extcheck at the copy the browser saved:
+**Chrome** - put the 32-character ID from the store address in this URL:
+
+```bash
+curl -L -o ext.crx "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=120.0.0.0&acceptformat=crx2,crx3&x=id%3D<ID>%26uc"
+python3 extcheck.py ext.crx
+```
+
+If the file comes back empty, the store does not serve it that way. Use the folder method below.
+
+**Edge** - no download URL. Install it in a throwaway profile and scan the folder the browser saved. Chrome works this way too:
 
 - Linux: `~/.config/google-chrome/Default/Extensions/<id>/<version>/`
 - macOS: `~/Library/Application Support/Google/Chrome/Default/Extensions/<id>/<version>/`
-- Windows: `%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\<id>\<version>\`
+- Windows: `%LOCALAPPDATA%\Google\Chrome\User Data\Default\Extensions\<id>\<version>`
 
-The ID is the 32-character string in the store address.
+For Edge, the same paths with `microsoft-edge` instead of `google-chrome`.
+
+A folder scans exactly like a file:
+
+```bash
+python3 extcheck.py ~/.config/google-chrome/Default/Extensions/<id>/<version>/
+```
 
 ## What it reports
 

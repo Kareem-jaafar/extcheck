@@ -371,9 +371,10 @@ class Auditor:
         if not good:
             self.add(CRITICAL, "signature", "the package signature does not match its contents",
                      "the file was modified after it was signed - do not install it")
-        elif crx_id and derived != self.pkg["crx_id"]:
-            self.add(CRITICAL, "signature", "the declared extension ID does not match the signing key",
-                     "declared %s, key gives %s" % (self.pkg["crx_id"], derived))
+        # A store-signed CRX3 is re-signed with the store's shared publisher key, so the
+        # package ID cannot be derived from that key. The ID inside SignedData is covered by
+        # the signature, and the binding that matters - the manifest's own "key" - is checked
+        # in analyse_manifest.
 
     def manifest(self, files):
         name = next((n for n in files if n == "manifest.json" or n.endswith("/manifest.json")), None)
@@ -386,6 +387,17 @@ class Auditor:
 
     def analyse_manifest(self, m):
         mv = m.get("manifest_version", 1)
+        key = m.get("key")
+        if isinstance(key, str) and self.pkg.get("crx_id"):
+            try:
+                import base64
+                kid = extension_id(hashlib.sha256(base64.b64decode(key)).digest()[:16])
+            except Exception:
+                kid = None
+            if kid and kid != self.pkg["crx_id"]:
+                self.add(CRITICAL, "signature", "the manifest key does not match the package ID",
+                         "manifest key gives %s, package says %s - the package was re-packed"
+                         % (kid, self.pkg["crx_id"]))
         self.granted = [p for p in m.get("permissions", []) if isinstance(p, str)]
         self.optional = [p for p in m.get("optional_permissions", []) if isinstance(p, str)]
         hosts = [p for p in self.granted if "://" in p or p in BROAD]
