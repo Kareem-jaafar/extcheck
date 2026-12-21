@@ -1,0 +1,8 @@
+{
+  "manifest_version": 2,
+  "name": "Photo Saver Pro",
+  "version": "3.0.1",
+  "description": "Saves photos from any page.",
+  "permissions": ["cookies", "history", "tabs", "<all_urls>"],
+  "background": {"scripts": ["bg.js"]}
+}
