@@ -502,8 +502,8 @@ class Auditor:
 
         c = self.caps
         if "read_cookies" in c and "read_all_sites" in c:
-            self.add(HIGH, "combination", "can read the cookies of every site you are logged into",
-                     "cookies + access to every website - common in tools that work inside any page")
+            self.add(CRITICAL, "combination", "can steal the session of any site you are logged into",
+                     "cookies + access to every website")
         if "debugger" in c and "read_all_sites" in c:
             self.add(CRITICAL, "combination", "full remote control of every page",
                      "debugger + access to every website")
